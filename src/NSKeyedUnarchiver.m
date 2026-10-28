@@ -296,11 +296,8 @@ static double _decodeDouble(NSKeyedUnarchiver *unarchiver, NSString *key)
             [NSException raise:NSInvalidUnarchiveOperationException format:@"Did not find number for key %@", key];
             return 0;
         }
-        if (!CFNumberIsFloatType((CFNumberRef)val))
-        {
-            [NSException raise:NSInvalidUnarchiveOperationException format:@"Did not find floating point typed number for key %@", key];
-            return 0;
-        }
+        // Fork: como en Apple, un entero también vale (los nib guardan así
+        // NSPriority de las restricciones); CFNumberGetValue lo convierte.
         double doubleVal = -1.0;
         if (!CFNumberGetValue((CFNumberRef)val, kCFNumberFloat64Type, &doubleVal))
         {
@@ -326,6 +323,9 @@ static double _decodeDouble(NSKeyedUnarchiver *unarchiver, NSString *key)
         memmove(&swapped32, ptr + 1, 4);
         return (double)CFConvertFloat32SwappedToHost(swapped32);
     }
+    // Fork: un entero también vale, como en Apple.
+    if ((*ptr & 0xF0) == kCFBinaryPlistMarkerInt && (*ptr & 0x0F) <= 3)
+        return (double)_getInt(&ptr);
     DEBUG_BREAK(); // Should never get here
     return 0.0;
 }
