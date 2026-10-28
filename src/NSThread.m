@@ -82,6 +82,19 @@ CF_PRIVATE
 - (BOOL)_setThreadPriority:(double)p;
 @end
 
+@interface _NSThreadBlockRunner : NSObject
++ (void)runBlock:(void (^)(void))block;
+@end
+
+@implementation _NSThreadBlockRunner
+
++ (void)runBlock:(void (^)(void))block
+{
+    block();
+}
+
+@end
+
 @implementation NSThread
 
 // TODO: do something with the value
@@ -111,6 +124,15 @@ static void NSThreadEnd(NSThread *thread)
 + (void)detachNewThreadSelector:(SEL)selector toTarget:(id)target withObject:(id)argument
 {
     NSThread *thread = [[NSThread alloc] initWithTarget:target selector:selector object:argument];
+    [thread start];
+    [thread release];
+}
+
+// Fork: las variantes con bloque (10.12). El bloque corre en -main por medio
+// de este objeto, que hace de target.
++ (void)detachNewThreadWithBlock:(void (^)(void))block
+{
+    NSThread *thread = [[NSThread alloc] initWithBlock:block];
     [thread start];
     [thread release];
 }
@@ -210,6 +232,12 @@ static void NSThreadEnd(NSThread *thread)
 #endif
     }
     return self;
+}
+
+- (id)initWithBlock:(void (^)(void))block
+{
+    void (^copia)(void) = [[block copy] autorelease];
+    return [self initWithTarget:[_NSThreadBlockRunner class] selector:@selector(runBlock:) object:copia];
 }
 
 - (id)initWithTarget:(id)target selector:(SEL)selector object:(id)argument

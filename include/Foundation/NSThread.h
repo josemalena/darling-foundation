@@ -45,6 +45,7 @@ typedef enum {
 
 + (NSThread *)currentThread;
 + (void)detachNewThreadSelector:(SEL)selector toTarget:(id)target withObject:(id)argument;
++ (void)detachNewThreadWithBlock:(void (^)(void))block;
 + (BOOL)isMultiThreaded;
 + (void)sleepUntilDate:(NSDate *)date;
 + (void)sleepForTimeInterval:(NSTimeInterval)ti;
@@ -57,6 +58,7 @@ typedef enum {
 + (NSThread *)mainThread;
 - (id)init;
 - (id)initWithTarget:(id)target selector:(SEL)selector object:(id)argument;
+- (id)initWithBlock:(void (^)(void))block;
 - (NSMutableDictionary *)threadDictionary;
 - (double)threadPriority;
 - (void)setThreadPriority:(double)p;
