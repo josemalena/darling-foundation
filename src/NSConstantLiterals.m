@@ -17,20 +17,19 @@ You should have received a copy of the GNU General Public License
 along with Darling.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-// Las clases de los literales constantes. Con mínimo macOS 11, clang emite
-// @(1), @(1.5) y @[…] como objetos fijos en __DATA cuyo isa apunta a estas
-// clases (CGObjCMac.cpp, EmitObjCCollectionLiteral y EmitObjCBoxedExpr), y
-// dyld las busca en Foundation. Sin ellas la app ni arranca.
+// Las clases de los números constantes. Con mínimo macOS 11, clang emite
+// @(1) y @(1.5) como objetos fijos en __DATA cuyo isa apunta a estas clases
+// (CGObjCMac.cpp, EmitObjCBoxedExpr), y dyld las busca en Foundation. Sin
+// ellas la app ni arranca. NSConstantArray (@[…]) va en CoreFoundation, que
+// es donde lo busca dyld (NSEmptyCollections.m).
 //
 // El layout lo pone el compilador, no nosotros: los ivars tienen que quedar
-// en el mismo orden y tamaño. NSValue, NSNumber y NSArray no tienen ivars.
+// en el mismo orden y tamaño. NSValue y NSNumber no tienen ivars.
 // Los objetos no están en el heap: retain y release no hacen nada.
 //
-// NSConstantDictionary (@{…}) queda pendiente: no lo pide ninguna app probada
-// y su layout no está verificado.
+
 
 #import <Foundation/NSValue.h>
-#import <Foundation/NSArray.h>
 #import <Foundation/NSString.h>
 #import <Foundation/NSException.h>
 #include <limits.h>
@@ -64,12 +63,6 @@ along with Darling.  If not, see <http://www.gnu.org/licenses/>.
 }
 @end
 
-@interface NSConstantArray : NSArray
-{
-    NSUInteger _count;
-    const id *_objects;
-}
-@end
 
 // Un sin signo de 64 bits viene guardado en el long long tal cual: se lee
 // como unsigned para no volverlo negativo al pasarlo a double.
@@ -182,32 +175,6 @@ NS_REALES
 - (void)getValue:(void *)value
 {
     *(double *)value = _value;
-}
-
-@end
-
-@implementation NSConstantArray
-
-NS_CONSTANTE_SIN_CONTEO
-
-- (NSUInteger)count
-{
-    return _count;
-}
-
-- (id)objectAtIndex:(NSUInteger)index
-{
-    if (index >= _count)
-        [NSException raise:NSRangeException format:@"*** -[NSConstantArray objectAtIndex:]: index %lu beyond bounds [0 .. %lu]",
-            (unsigned long)index, (unsigned long)_count - 1];
-    return _objects[index];
-}
-
-- (void)getObjects:(id *)objects range:(NSRange)range
-{
-    if (NSMaxRange(range) > _count)
-        [NSException raise:NSRangeException format:@"*** -[NSConstantArray getObjects:range:]: range beyond bounds"];
-    memcpy(objects, _objects + range.location, range.length * sizeof(id));
 }
 
 @end
