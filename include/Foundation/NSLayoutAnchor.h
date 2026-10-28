@@ -18,9 +18,48 @@
 */
 
 #import <Foundation/Foundation.h>
+#import <Foundation/NSLayoutConstraint.h>
 
-@interface NSLayoutAnchor : NSObject
+@class NSLayoutDimension, NSLayoutXAxisAnchor, NSLayoutYAxisAnchor;
+
+// Fork: los anchors (10.11) solo arman restricciones con NSLayoutConstraint;
+// no hay motor que las resuelva todavía. En macOS 12 los cinco (con los de eje
+// X e Y) se definen en CoreAutoLayout y Foundation los reexporta; AppKit no
+// define ninguno. Aquí van directo en Foundation.
+@interface NSLayoutAnchor<AnchorType> : NSObject
+
+- (NSLayoutConstraint *) constraintEqualToAnchor: (NSLayoutAnchor<AnchorType> *) anchor;
+- (NSLayoutConstraint *) constraintGreaterThanOrEqualToAnchor: (NSLayoutAnchor<AnchorType> *) anchor;
+- (NSLayoutConstraint *) constraintLessThanOrEqualToAnchor: (NSLayoutAnchor<AnchorType> *) anchor;
+- (NSLayoutConstraint *) constraintEqualToAnchor: (NSLayoutAnchor<AnchorType> *) anchor
+                                        constant: (CGFloat) c;
+- (NSLayoutConstraint *) constraintGreaterThanOrEqualToAnchor: (NSLayoutAnchor<AnchorType> *) anchor
+                                                     constant: (CGFloat) c;
+- (NSLayoutConstraint *) constraintLessThanOrEqualToAnchor: (NSLayoutAnchor<AnchorType> *) anchor
+                                                  constant: (CGFloat) c;
+
 @end
 
-@interface NSLayoutDimension : NSLayoutAnchor
+@interface NSLayoutDimension : NSLayoutAnchor<NSLayoutDimension *>
+
+- (NSLayoutConstraint *) constraintEqualToConstant: (CGFloat) c;
+- (NSLayoutConstraint *) constraintGreaterThanOrEqualToConstant: (CGFloat) c;
+- (NSLayoutConstraint *) constraintLessThanOrEqualToConstant: (CGFloat) c;
+- (NSLayoutConstraint *) constraintEqualToAnchor: (NSLayoutDimension *) anchor
+                                      multiplier: (CGFloat) m;
+- (NSLayoutConstraint *) constraintEqualToAnchor: (NSLayoutDimension *) anchor
+                                      multiplier: (CGFloat) m
+                                        constant: (CGFloat) c;
+
+@end
+
+@interface NSLayoutXAxisAnchor : NSLayoutAnchor<NSLayoutXAxisAnchor *>
+@end
+
+@interface NSLayoutYAxisAnchor : NSLayoutAnchor<NSLayoutYAxisAnchor *>
+@end
+
+// Para AppKit: arma el anchor de un atributo de una vista.
+@interface NSLayoutAnchor (Darling)
++ (instancetype) _anchorWithItem: (id) item attribute: (NSLayoutAttribute) attribute;
 @end

@@ -18,29 +18,97 @@
 */
 
 #import <Foundation/NSLayoutAnchor.h>
-#import <Foundation/NSMethodSignature.h>
-#import <Foundation/NSInvocation.h>
 
-@implementation NSLayoutAnchor
+@interface NSLayoutAnchor ()
+- (NSLayoutConstraint *) _constraintTo: (NSLayoutAnchor *) other
+                              relation: (NSLayoutRelation) relation
+                            multiplier: (CGFloat) m
+                              constant: (CGFloat) c;
+@end
 
-- (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector {
-    return [NSMethodSignature signatureWithObjCTypes: "v@:"];
+@implementation NSLayoutAnchor {
+    id _item; // la vista no se retiene, igual que en NSLayoutConstraint
+    NSLayoutAttribute _attribute;
 }
 
-- (void)forwardInvocation:(NSInvocation *)anInvocation {
-    NSLog(@"Stub called: %@ in %@", NSStringFromSelector([anInvocation selector]), [self class]);
++ (instancetype) _anchorWithItem: (id) item attribute: (NSLayoutAttribute) attribute {
+    NSLayoutAnchor *anchor = [[[self alloc] init] autorelease];
+    anchor->_item = item;
+    anchor->_attribute = attribute;
+    return anchor;
+}
+
+- (NSLayoutConstraint *) _constraintTo: (NSLayoutAnchor *) other
+                              relation: (NSLayoutRelation) relation
+                            multiplier: (CGFloat) m
+                              constant: (CGFloat) c
+{
+    return [NSLayoutConstraint
+            constraintWithItem: _item
+                     attribute: _attribute
+                     relatedBy: relation
+                        toItem: other != nil ? other->_item : nil
+                     attribute: other != nil ? other->_attribute
+                                             : NSLayoutAttributeNotAnAttribute
+                    multiplier: m
+                      constant: c];
+}
+
+- (NSLayoutConstraint *) constraintEqualToAnchor: (NSLayoutAnchor *) anchor {
+    return [self _constraintTo: anchor relation: NSLayoutRelationEqual multiplier: 1 constant: 0];
+}
+
+- (NSLayoutConstraint *) constraintGreaterThanOrEqualToAnchor: (NSLayoutAnchor *) anchor {
+    return [self _constraintTo: anchor relation: NSLayoutRelationGreaterThanOrEqual multiplier: 1 constant: 0];
+}
+
+- (NSLayoutConstraint *) constraintLessThanOrEqualToAnchor: (NSLayoutAnchor *) anchor {
+    return [self _constraintTo: anchor relation: NSLayoutRelationLessThanOrEqual multiplier: 1 constant: 0];
+}
+
+- (NSLayoutConstraint *) constraintEqualToAnchor: (NSLayoutAnchor *) anchor constant: (CGFloat) c {
+    return [self _constraintTo: anchor relation: NSLayoutRelationEqual multiplier: 1 constant: c];
+}
+
+- (NSLayoutConstraint *) constraintGreaterThanOrEqualToAnchor: (NSLayoutAnchor *) anchor constant: (CGFloat) c {
+    return [self _constraintTo: anchor relation: NSLayoutRelationGreaterThanOrEqual multiplier: 1 constant: c];
+}
+
+- (NSLayoutConstraint *) constraintLessThanOrEqualToAnchor: (NSLayoutAnchor *) anchor constant: (CGFloat) c {
+    return [self _constraintTo: anchor relation: NSLayoutRelationLessThanOrEqual multiplier: 1 constant: c];
 }
 
 @end
 
+@implementation NSLayoutXAxisAnchor
+@end
+
+@implementation NSLayoutYAxisAnchor
+@end
+
 @implementation NSLayoutDimension
 
-- (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector {
-    return [NSMethodSignature signatureWithObjCTypes: "v@:"];
+- (NSLayoutConstraint *) constraintEqualToConstant: (CGFloat) c {
+    return [self _constraintTo: nil relation: NSLayoutRelationEqual multiplier: 1 constant: c];
 }
 
-- (void)forwardInvocation:(NSInvocation *)anInvocation {
-    NSLog(@"Stub called: %@ in %@", NSStringFromSelector([anInvocation selector]), [self class]);
+- (NSLayoutConstraint *) constraintGreaterThanOrEqualToConstant: (CGFloat) c {
+    return [self _constraintTo: nil relation: NSLayoutRelationGreaterThanOrEqual multiplier: 1 constant: c];
+}
+
+- (NSLayoutConstraint *) constraintLessThanOrEqualToConstant: (CGFloat) c {
+    return [self _constraintTo: nil relation: NSLayoutRelationLessThanOrEqual multiplier: 1 constant: c];
+}
+
+- (NSLayoutConstraint *) constraintEqualToAnchor: (NSLayoutDimension *) anchor multiplier: (CGFloat) m {
+    return [self _constraintTo: anchor relation: NSLayoutRelationEqual multiplier: m constant: 0];
+}
+
+- (NSLayoutConstraint *) constraintEqualToAnchor: (NSLayoutDimension *) anchor
+                                      multiplier: (CGFloat) m
+                                        constant: (CGFloat) c
+{
+    return [self _constraintTo: anchor relation: NSLayoutRelationEqual multiplier: m constant: c];
 }
 
 @end
