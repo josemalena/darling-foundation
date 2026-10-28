@@ -16,7 +16,21 @@ static NSAppleEventManager* instance = nil;
     return instance;
 }
 
+- (NSAppleEventDescriptor *)currentAppleEvent
+{
+    // Todavía no se despachan Apple Events; no hay un evento activo en este hilo.
+    return nil;
+}
+
+- (NSAppleEventDescriptor *)currentReplyAppleEvent
+{
+    return nil;
+}
+
 - (NSMethodSignature *)methodSignatureForSelector:(SEL)aSelector {
+    NSMethodSignature *signature = [super methodSignatureForSelector:aSelector];
+    if (signature != nil)
+        return signature;
     return [NSMethodSignature signatureWithObjCTypes: "v@:"];
 }
 

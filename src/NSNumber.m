@@ -20,7 +20,8 @@ static inline id newDecodedNumber(NSCoder *coder)
 {
     if ([coder allowsKeyedCoding])
     {
-        if ([coder class] == [NSKeyedUnarchiver class] || [coder containsValueForKey:NS_number])
+        // El NIBArchive usa NS.intval; escoger por la clase del coder pierde el valor.
+        if ([coder containsValueForKey:NS_number])
         {
             return [[coder _decodePropertyListForKey:NS_number] retain];
         }

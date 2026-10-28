@@ -430,6 +430,21 @@ static void __NSBundleMainBundleDealloc()
     return [self pathsForResourcesOfType:ext inDirectory:subpath forLocalization:nil];
 }
 
++ (NSArray *)pathsForResourcesOfType:(NSString *)ext inDirectory:(NSString *)bundlePath
+{
+    NSMutableArray *paths = [NSMutableArray array];
+    if (bundlePath == nil)
+        return paths;
+
+    // Aquí la ruta es la raíz del bundle, no una subcarpeta de sus recursos.
+    NSURL *bundleURL = [NSURL fileURLWithPath:bundlePath isDirectory:YES];
+    NSArray *urls = [(NSArray *)CFBundleCopyResourceURLsOfTypeInDirectory(
+            (CFURLRef)bundleURL, (CFStringRef)ext, NULL) autorelease];
+    for (NSURL *url in urls)
+        [paths addObject:[url path]];
+    return paths;
+}
+
 - (NSArray *)pathsForResourcesOfType:(NSString *)ext inDirectory:(NSString *)subpath forLocalization:(NSString *)localizationName
 {
     NSMutableArray *paths = [[NSMutableArray alloc] init];

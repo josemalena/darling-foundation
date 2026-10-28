@@ -77,6 +77,8 @@ typedef struct __CFNumberFormatter* CFNumberFormatterRef;
 - (void)setUsesGroupingSeparator:(BOOL)b;
 - (NSString *)groupingSeparator;
 - (void)setGroupingSeparator:(NSString *)string;
+- (NSString *)thousandSeparator;
+- (void)setThousandSeparator:(NSString *)string;
 - (NSString *)zeroSymbol;
 - (void)setZeroSymbol:(NSString *)string;
 - (NSDictionary *)textAttributesForZero;

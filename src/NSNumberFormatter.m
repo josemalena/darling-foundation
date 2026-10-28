@@ -283,6 +283,27 @@ if (_formatter != NULL) { \
     SET_ID(kCFNumberFormatterGroupingSeparator, string);
 }
 
+- (NSString *)thousandSeparator
+{
+    return [self groupingSeparator];
+}
+
+- (void)setThousandSeparator:(NSString *)string
+{
+    // La API vieja también activa la separación de miles al poner el símbolo.
+    if (string != nil)
+    {
+        [self setGroupingSeparator:string];
+    }
+    else
+    {
+        // Con nil se vuelve al separador del locale, sin dejar el símbolo anterior.
+        [_attributes removeObjectForKey:(id)kCFNumberFormatterGroupingSeparator];
+        [self _reset];
+    }
+    [self setUsesGroupingSeparator:YES];
+}
+
 - (NSString *)zeroSymbol
 {
     return GET_ID(kCFNumberFormatterZeroSymbol);
